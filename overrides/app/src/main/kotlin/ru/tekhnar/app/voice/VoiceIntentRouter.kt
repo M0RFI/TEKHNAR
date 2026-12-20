@@ -64,15 +64,18 @@ class VoiceIntentRouter {
             .trim()
         require(normalized.isNotBlank()) { "Пустой запрос" }
 
-        val scores = keywords.mapValues { (_, terms) ->
-            terms.sumOf { term ->
+        val scores: Map<TechnarModule, Int> = keywords.mapValues { entry ->
+            entry.value.fold(0) { total: Int, term: String ->
                 val normalizedTerm = term.replace('ё', 'е')
-                if (normalized.contains(normalizedTerm)) {
+                val points: Int = if (normalized.contains(normalizedTerm)) {
                     if (normalizedTerm.contains(' ')) 3 else 2
-                } else 0
+                } else {
+                    0
+                }
+                total + points
             }
         }
-        val winner = scores.maxByOrNull { it.value }
+        val winner = scores.maxByOrNull { entry -> entry.value }
         if (winner == null || winner.value == 0) {
             return IntentRoute(
                 TechnarModule.GENERAL,
