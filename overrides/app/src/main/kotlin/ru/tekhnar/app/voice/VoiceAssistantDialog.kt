@@ -106,9 +106,19 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
                                     error = null
                                     scope.launch {
                                         try {
-                                            engine.downloadModel { progress = it }
+                                            status = "Загрузка русской модели…"
+                                            engine.downloadModel {
+                                                progress = it
+                                                if (it >= 1f) {
+                                                    status = "Загрузка завершена. Распаковка и проверка файлов модели…"
+                                                }
+                                            }
                                             modelReady = engine.isModelInstalled()
-                                            status = "Модель готова. Удерживай кнопку микрофона для записи."
+                                            status = if (modelReady) {
+                                                "Модель установлена. Удерживай кнопку микрофона для записи."
+                                            } else {
+                                                "Модель не установлена: проверка файлов не пройдена."
+                                            }
                                         } catch (e: Exception) {
                                             error = e.message ?: "Ошибка установки голосовой модели"
                                         } finally {
