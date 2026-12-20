@@ -33,6 +33,12 @@ jobs:
           install -D overrides/app/src/test/kotlin/ru/tekhnar/app/BasicValidationTest.kt app/src/test/kotlin/ru/tekhnar/app/BasicValidationTest.kt
           test -f overrides/app/build.gradle.kts
           install -D overrides/app/build.gradle.kts app/build.gradle.kts
+          test -f overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceEngine.kt
+          install -D overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceEngine.kt app/src/main/kotlin/ru/tekhnar/app/voice/VoiceEngine.kt
+          test -f overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceAssistantDialog.kt
+          install -D overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceAssistantDialog.kt app/src/main/kotlin/ru/tekhnar/app/voice/VoiceAssistantDialog.kt
+          test -f overrides/app/src/main/AndroidManifest.xml
+          install -D overrides/app/src/main/AndroidManifest.xml app/src/main/AndroidManifest.xml
 
       - name: Verify Android project
         run: test -f settings.gradle.kts && test -f app/build.gradle.kts
