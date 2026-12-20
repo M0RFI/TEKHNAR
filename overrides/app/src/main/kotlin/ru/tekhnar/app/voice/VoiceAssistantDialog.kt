@@ -177,7 +177,6 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
                                 }
                             })
                         },
-                    contentAlignment = Alignment.Center
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
