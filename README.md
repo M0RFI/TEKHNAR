@@ -9,9 +9,9 @@ Offline-first personal technical assistant for Android.
 - Kotlin, Jetpack Compose, Room, Android Storage Access Framework
 - Stage 1 includes local projects/work log and JSON export. Push-to-talk, ASR/VAD, TTS, OCR and engineering modules are not implemented yet.
 
-## Add Stage 1 source
+## Stage 1 source
 
-Upload the file `TEKHNAR-stage1-source.zip` from the supplied source package to the repository root using **Add file → Upload files**. Keep the filename unchanged and commit it to `main`. The Android CI workflow extracts the archive and builds the project.
+`TEKHNAR-stage1-source.zip` is present in the repository root. The Android CI workflow extracts it into the workspace before building.
 
 ## Build
 
