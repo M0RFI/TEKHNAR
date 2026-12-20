@@ -1,0 +1,67 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Expand Stage 1 source archive when present
+        shell: bash
+        run: |
+          if [ -f TEKHNAR-stage1-source.zip ]; then
+            mkdir -p /tmp/technar-source
+            unzip -q TEKHNAR-stage1-source.zip -d /tmp/technar-source
+            if [ -d /tmp/technar-source/TEKHNAR ]; then
+              cp -a /tmp/technar-source/TEKHNAR/. .
+            else
+              echo "Archive does not contain TEKHNAR/ root directory"
+              exit 1
+            fi
+          fi
+
+      - name: Verify Android project
+        run: test -f settings.gradle.kts && test -f app/build.gradle.kts
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Run unit tests
+        run: gradle :app:testDebugUnitTest --no-daemon
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TEKHNAR-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
