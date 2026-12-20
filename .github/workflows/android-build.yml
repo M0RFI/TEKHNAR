@@ -29,6 +29,8 @@ jobs:
         run: |
           test -f overrides/app/src/main/kotlin/ru/tekhnar/app/MainActivity.kt
           install -D overrides/app/src/main/kotlin/ru/tekhnar/app/MainActivity.kt app/src/main/kotlin/ru/tekhnar/app/MainActivity.kt
+          test -f overrides/app/src/test/kotlin/ru/tekhnar/app/BasicValidationTest.kt
+          install -D overrides/app/src/test/kotlin/ru/tekhnar/app/BasicValidationTest.kt app/src/test/kotlin/ru/tekhnar/app/BasicValidationTest.kt
 
       - name: Verify Android project
         run: test -f settings.gradle.kts && test -f app/build.gradle.kts
