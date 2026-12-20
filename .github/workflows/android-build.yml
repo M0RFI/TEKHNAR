@@ -37,6 +37,8 @@ jobs:
           install -D overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceEngine.kt app/src/main/kotlin/ru/tekhnar/app/voice/VoiceEngine.kt
           test -f overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceAssistantDialog.kt
           install -D overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceAssistantDialog.kt app/src/main/kotlin/ru/tekhnar/app/voice/VoiceAssistantDialog.kt
+          test -f overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceIntentRouter.kt
+          install -D overrides/app/src/main/kotlin/ru/tekhnar/app/voice/VoiceIntentRouter.kt app/src/main/kotlin/ru/tekhnar/app/voice/VoiceIntentRouter.kt
           test -f overrides/app/src/main/AndroidManifest.xml
           install -D overrides/app/src/main/AndroidManifest.xml app/src/main/AndroidManifest.xml
 
