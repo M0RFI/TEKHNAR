@@ -4,7 +4,9 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -143,49 +145,62 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(116.dp)
-                        .pointerInput(modelReady, downloading, processing, hasPermission) {
-                            detectTapGestures(onPress = {
+                        .pointerInput(engine) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
                                 if (!modelReady || downloading || processing) {
-                                    return@detectTapGestures
+                                    waitForUpOrCancellation()
+                                    return@awaitEachGesture
                                 }
                                 if (!hasPermission) {
                                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                    return@detectTapGestures
+                                    waitForUpOrCancellation()
+                                    return@awaitEachGesture
                                 }
                                 val startResult = engine.startRecording()
                                 if (startResult.isFailure) {
                                     error = startResult.exceptionOrNull()?.message
                                         ?: "Не удалось включить микрофон"
-                                    return@detectTapGestures
+                                    waitForUpOrCancellation()
+                                    return@awaitEachGesture
                                 }
                                 error = null
                                 recording = true
                                 status = "Идёт запись. Отпусти кнопку, чтобы распознать речь."
-                                tryAwaitRelease()
-                                recording = false
-                                processing = true
-                                status = "Распознавание речи…"
-                                try {
-                                    val samples = withContext(Dispatchers.IO) {
-                                        engine.stopRecording()
-                                    }
-                                    val recognized = engine.recognize(samples)
-                                    transcript = recognized.ifBlank {
-                                        "Речь не распознана. Попробуй говорить ближе к микрофону."
-                                    }
-                                    status = if (recognized.isBlank()) {
-                                        "Нет распознанного текста"
-                                    } else {
-                                        "Распознано локально"
-                                    }
-                                    if (recognized.isNotBlank()) engine.speak(recognized)
-                                } catch (e: Exception) {
-                                    error = e.message ?: "Ошибка распознавания"
-                                    status = "Распознавание не выполнено"
+                                val released = try {
+                                    waitForUpOrCancellation()
                                 } finally {
-                                    processing = false
+                                    recording = false
                                 }
-                            })
+                                val samples = withContext(Dispatchers.IO) {
+                                    engine.stopRecording()
+                                }
+                                if (released != null && samples.isNotEmpty()) {
+                                    processing = true
+                                    status = "Распознавание речи…"
+                                    scope.launch {
+                                        try {
+                                            val recognized = engine.recognize(samples)
+                                            transcript = recognized.ifBlank {
+                                                "Речь не распознана. Попробуй говорить ближе к микрофону."
+                                            }
+                                            status = if (recognized.isBlank()) {
+                                                "Нет распознанного текста"
+                                            } else {
+                                                "Распознано локально"
+                                            }
+                                            if (recognized.isNotBlank()) engine.speak(recognized)
+                                        } catch (e: Exception) {
+                                            error = e.message ?: "Ошибка распознавания"
+                                            status = "Распознавание не выполнено"
+                                        } finally {
+                                            processing = false
+                                        }
+                                    }
+                                } else {
+                                    status = "Запись отменена или слишком короткая"
+                                }
+                            }
                         },
                 ) {
                     Column(
