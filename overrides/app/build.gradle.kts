@@ -9,25 +9,19 @@ android {
     namespace = "ru.tekhnar.app"
     compileSdk = 36
 
-    buildFeatures {
-        buildConfig = true
-    }
+    buildFeatures { buildConfig = true }
 
     defaultConfig {
         applicationId = "ru.tekhnar.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0-stage1"
+        versionCode = 2
+        versionName = "1.1.0-stage2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Keep the same package ID for debug and release builds so the debug APK
-    // uses the stable application ID expected by the project.
     buildTypes {
-        debug {
-            versionNameSuffix = "-debug"
-        }
+        debug { versionNameSuffix = "-debug" }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -41,9 +35,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    kotlinOptions { jvmTarget = "17" }
 
     packaging {
         resources {
@@ -56,9 +48,7 @@ android {
     }
 }
 
-kapt {
-    correctErrorTypes = true
-}
+kapt { correctErrorTypes = true }
 
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.03.00"))
@@ -78,10 +68,10 @@ dependencies {
     implementation("androidx.room:room-runtime:2.7.0")
     implementation("androidx.room:room-ktx:2.7.0")
     kapt("androidx.room:room-compiler:2.7.0")
-
     implementation("androidx.documentfile:documentfile:1.0.1")
 
     implementation("com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5")
+    implementation("org.apache.commons:commons-compress:1.27.1")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
