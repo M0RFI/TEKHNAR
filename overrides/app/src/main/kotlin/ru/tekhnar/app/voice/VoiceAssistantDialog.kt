@@ -49,6 +49,8 @@ import kotlinx.coroutines.withContext
 fun VoiceAssistantDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val engine = remember { VoiceEngine(context) }
+    val intentRouter = remember { VoiceIntentRouter() }
+    val conversationStore = remember { ConversationStore(context) }
     val scope = rememberCoroutineScope()
     var modelReady by remember { mutableStateOf(engine.isModelInstalled()) }
     var downloading by remember { mutableStateOf(false) }
@@ -56,6 +58,8 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
     var recording by remember { mutableStateOf(false) }
     var processing by remember { mutableStateOf(false) }
     var transcript by remember { mutableStateOf("") }
+    var routeSummary by remember { mutableStateOf("") }
+    var history by remember { mutableStateOf(conversationStore.load()) }
     var status by remember { mutableStateOf("Проверка голосовой модели") }
     var error by remember { mutableStateOf<String?>(null) }
     var hasPermission by remember {
@@ -184,12 +188,18 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
                                             transcript = recognized.ifBlank {
                                                 "Речь не распознана. Попробуй говорить ближе к микрофону."
                                             }
-                                            status = if (recognized.isBlank()) {
-                                                "Нет распознанного текста"
+                                            if (recognized.isNotBlank()) {
+                                                val route = intentRouter.route(recognized)
+                                                val response = intentRouter.response(route)
+                                                routeSummary = "Модуль: ${route.module.title} · уверенность маршрутизации: ${route.confidence}%"
+                                                conversationStore.save(recognized, route.module.title, response)
+                                                history = conversationStore.load()
+                                                status = "Распознано локально · запрос маршрутизирован"
+                                                engine.speak(response)
                                             } else {
-                                                "Распознано локально"
+                                                routeSummary = ""
+                                                status = "Нет распознанного текста"
                                             }
-                                            if (recognized.isNotBlank()) engine.speak(recognized)
                                         } else {
                                             status = "Запись отменена или слишком короткая"
                                         }
@@ -231,8 +241,31 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
                     }
                 }
                 if (transcript.isNotBlank()) {
-                    Text("Результат", fontWeight = FontWeight.SemiBold)
+                    Text("Распознанный текст", fontWeight = FontWeight.SemiBold)
                     Text(transcript)
+                }
+                if (routeSummary.isNotBlank()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            routeSummary,
+                            modifier = Modifier.padding(10.dp),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+                if (history.isNotEmpty()) {
+                    Text("Недавние запросы", fontWeight = FontWeight.SemiBold)
+                    history.takeLast(2).asReversed().forEach { entry ->
+                        Text(
+                            "${entry.module}: ${entry.question}",
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2
+                        )
+                    }
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (!hasPermission) {
