@@ -172,14 +172,14 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
                                 } finally {
                                     recording = false
                                 }
-                                val samples = withContext(Dispatchers.IO) {
-                                    engine.stopRecording()
-                                }
-                                if (released != null && samples.isNotEmpty()) {
-                                    processing = true
-                                    status = "Распознавание речи…"
-                                    scope.launch {
-                                        try {
+                                scope.launch {
+                                    try {
+                                        val samples = withContext(Dispatchers.IO) {
+                                            engine.stopRecording()
+                                        }
+                                        if (released != null && samples.isNotEmpty()) {
+                                            processing = true
+                                            status = "Распознавание речи…"
                                             val recognized = engine.recognize(samples)
                                             transcript = recognized.ifBlank {
                                                 "Речь не распознана. Попробуй говорить ближе к микрофону."
@@ -190,15 +190,16 @@ fun VoiceAssistantDialog(onDismiss: () -> Unit) {
                                                 "Распознано локально"
                                             }
                                             if (recognized.isNotBlank()) engine.speak(recognized)
-                                        } catch (e: Exception) {
-                                            error = e.message ?: "Ошибка распознавания"
-                                            status = "Распознавание не выполнено"
-                                        } finally {
-                                            processing = false
+                                        } else {
+                                            status = "Запись отменена или слишком короткая"
                                         }
+                                    } catch (e: Exception) {
+                                        error = e.message ?: "Ошибка распознавания"
+                                        status = "Распознавание не выполнено"
+                                    } finally {
+                                        recording = false
+                                        processing = false
                                     }
-                                } else {
-                                    status = "Запись отменена или слишком короткая"
                                 }
                             }
                         },
