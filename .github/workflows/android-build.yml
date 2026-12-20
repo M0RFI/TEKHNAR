@@ -25,6 +25,11 @@ jobs:
           test -d /tmp/technar-source/TEKHNAR
           cp -a /tmp/technar-source/TEKHNAR/. .
 
+      - name: Apply maintained source overrides
+        run: |
+          test -f overrides/app/src/main/kotlin/ru/tekhnar/app/MainActivity.kt
+          install -D overrides/app/src/main/kotlin/ru/tekhnar/app/MainActivity.kt app/src/main/kotlin/ru/tekhnar/app/MainActivity.kt
+
       - name: Verify Android project
         run: test -f settings.gradle.kts && test -f app/build.gradle.kts
 
