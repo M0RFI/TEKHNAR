@@ -2,12 +2,19 @@
 
 Offline-first personal technical assistant for Android.
 
-## Stage 1
+## Target
 
-The initial source package and Android build workflow will be committed here.
+- Device: Nothing Phone 3a (ARM64), Android 16+
+- Application ID: `ru.tekhnar.app`
+- Kotlin, Jetpack Compose, Room, Android Storage Access Framework
+- Stage 1 includes local projects/work log and JSON export. Push-to-talk, ASR/VAD, TTS, OCR and engineering modules are not implemented yet.
 
-Target device: Nothing Phone 3a (ARM64), Android 16+.
+## Add Stage 1 source
 
-Planned stack: Kotlin, Jetpack Compose, Room, Android Storage Access Framework, sherpa-onnx.
+Upload the file `TEKHNAR-stage1-source.zip` from the supplied source package to the repository root using **Add file → Upload files**. Keep the filename unchanged and commit it to `main`. The Android CI workflow extracts the archive and builds the project.
 
-Voice recognition, speech synthesis, OCR and engineering knowledge modules are staged for subsequent implementation and are not represented as complete in this initial repository setup.
+## Build
+
+The workflow `.github/workflows/android-build.yml` runs unit tests and assembles the debug APK on every push to `main`. After a successful run, open **Actions → Android CI → Artifacts → TEKHNAR-debug-apk**.
+
+A successful APK build is not claimed until the workflow completes successfully.
